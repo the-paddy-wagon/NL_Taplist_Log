@@ -192,7 +192,7 @@ function getCustomerHistory(customerName) {
     var row = customerRows[k];
     var rowTime = new Date(row[map['Timestamp']]).getTime();
     
-    if (Math.abs(rowTime - latestTime) < 60000) { 
+    if (rowTime === latestTime) { 
        batchLines.push(parseLineFromRow(row, map));
     } else {
        break; 
