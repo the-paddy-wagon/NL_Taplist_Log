@@ -1,0 +1,410 @@
+<script>
+  /* --- JAVASCRIPT LOGIC --- */
+  var globalCustomerList = [];
+  var globalBreweryList = [];
+  var batchList = []; 
+  var inactivityTimer;
+  var isFirstTimeLog = false; 
+
+  window.onload = function() {
+    setupInactivityTimer();
+    if (typeof google === 'undefined') {
+      var mockConfig = {
+        userEmail: "tech@northernlines.com",
+        customers: [{name: "The Prancing Pony", address: "1 Bree Hill"}, {name: "Mos Eisley", address: "Tatooine"}],
+        breweries: ["Shire Brewing", "Outer Rim Ales"],
+        history: { "The Prancing Pony": { systemType: "Direct Draw", totalTaps: 4, timestamp: "10/25/2023, 2:30 PM" } }
+      };
+      populateForm(mockConfig);
+    } else {
+      google.script.run.withSuccessHandler(populateForm).withFailureHandler(showError).getFormConfig();
+    }
+  };
+
+  function showError(err) {
+      document.getElementById('loading').innerHTML = "<p style='color:var(--nl-red); font-weight:bold;'>Error: " + err.message + "</p>";
+  }
+
+  function setupInactivityTimer() {
+    ['mousemove','keypress','click','change','touchstart'].forEach(evt => document.addEventListener(evt, resetTimer, false));
+    resetTimer();
+  }
+  function resetTimer() {
+    clearTimeout(inactivityTimer);
+    inactivityTimer = setTimeout(function() { manualFullClear(); document.getElementById('message').innerText = "Session cleared due to inactivity."; }, 1800000); 
+  }
+
+  function populateForm(config) {
+    var t = document.getElementById('techName');
+    if (config.userEmail) {
+      t.value = config.userEmail; t.defaultValue = config.userEmail; t.readOnly = true;
+      t.setAttribute('data-autofilled', 'true');
+      document.getElementById('emailEditLink').classList.remove('hidden');
+    } else {
+      t.readOnly = false; document.getElementById('emailEditLink').classList.add('hidden');
+    }
+
+    globalCustomerList = config.customers || [];
+    globalBreweryList = config.breweries || [];
+    if (!globalBreweryList.includes("Other")) globalBreweryList.push("Other");
+    if (!globalCustomerList.some(c => c.name === "Other")) globalCustomerList.push({name: "Other", address: ""});
+
+    var cl = document.getElementById('customerList'); cl.innerHTML = "";
+    globalCustomerList.forEach(c => { var o=document.createElement('option'); o.value=c.name; cl.appendChild(o); });
+
+    var bl = document.getElementById('breweryList'); bl.innerHTML = "";
+    globalBreweryList.forEach(b => { var o=document.createElement('option'); o.value=b; bl.appendChild(o); });
+
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('formContent').style.display = 'block';
+  }
+
+  function onCustomerSelect() {
+    var inputVal = document.getElementById('customerName').value;
+    var addressInput = document.getElementById('customerAddress');
+    
+    checkCustomerOther();
+    
+    if (inputVal === 'Other') {
+        addressInput.value = "";
+        fillHistory(null); return;
+    }
+    
+    var customerObj = globalCustomerList.find(c => c.name === inputVal);
+    
+    if (customerObj) {
+      addressInput.value = customerObj.address;
+      document.getElementById('historySpinner').classList.remove('hidden');
+      
+      if (typeof google === 'undefined') {
+          setTimeout(() => { fillHistory(null); }, 500); 
+      } else {
+          google.script.run.withSuccessHandler(fillHistory).withFailureHandler(function(err){
+              document.getElementById('historySpinner').innerText = "Error: " + err.message;
+              document.getElementById('historySpinner').style.color = "var(--nl-red)";
+          }).getCustomerHistory(inputVal);
+      }
+    } else {
+      addressInput.value = "";
+      fillHistory(null); 
+    }
+  }
+
+  function checkCustomerOther() {
+      var val = document.getElementById('customerName').value;
+      var container = document.getElementById('customerOtherContainer');
+      var input = document.getElementById('customerOther');
+      if (val === 'Other') { container.classList.remove('hidden'); input.setAttribute('required', 'true'); } 
+      else { container.classList.add('hidden'); input.removeAttribute('required'); input.value = ""; }
+  }
+
+  function fillHistory(historyData) {
+    document.getElementById('historySpinner').classList.add('hidden');
+    var tapsInput = document.getElementById('totalTaps');
+    var noteDiv = document.getElementById('historyNote');
+
+    if (historyData) {
+      isFirstTimeLog = false;
+      setButtonGroup('systemType', historyData.systemType || "");
+      tapsInput.value = historyData.totalTaps || "";
+      
+      noteDiv.innerHTML = "Last log submitted: <strong>" + historyData.timestamp + "</strong>";
+      noteDiv.style.backgroundColor = "var(--badge-green-bg)";
+      noteDiv.style.color = "var(--badge-green-text)";
+      noteDiv.classList.remove('hidden');
+
+      if (historyData.lines && historyData.lines.length > 0) {
+        batchList = JSON.parse(JSON.stringify(historyData.lines));
+        renderQueue();
+      } else {
+        batchList = [];
+        renderQueue();
+      }
+    } else {
+      isFirstTimeLog = true;
+      setButtonGroup('systemType', "");
+      tapsInput.value = "";
+      batchList = [];
+      renderQueue();
+      
+      noteDiv.innerText = "This is the first Tap List logged for this customer!";
+      noteDiv.style.backgroundColor = "var(--badge-blue-bg)";
+      noteDiv.style.color = "var(--badge-blue-text)";
+      noteDiv.classList.remove('hidden');
+      document.getElementById('lineId').value = "Line 1";
+    }
+  }
+
+  function addLineToList() {
+    var lineId = document.getElementById('lineId').value;
+    if (!lineId) { alert("Please enter a Line ID."); return; }
+    if (!validateComboBox('brewery', globalBreweryList, null)) return;
+    var brewVal = document.getElementById('brewery').value;
+    if (!brewVal) { alert("Please select a Brewery."); return; }
+    var cleanVal = document.getElementById('cleaned').value;
+    if (!cleanVal) { alert("Please select if line was cleaned."); return; }
+
+    if (brewVal === 'Other') {
+        var otherText = document.getElementById('breweryOther').value;
+        if (otherText && otherText.trim() !== "") brewVal = "Other - " + otherText;
+    }
+
+    var lineObj = {
+        lineId: lineId,
+        brewery: brewVal,
+        brand: document.getElementById('brand').value,
+        splitLine: document.getElementById('splitLine').checked ? 'on' : 'off',
+        pointsDispense: document.getElementById('pointsDispense').value,
+        cleaned: cleanVal,
+        rotatorLine: document.getElementById('rotatorLine').checked ? 'on' : 'off'
+    };
+
+    batchList.push(lineObj);
+    renderQueue();
+    
+    var nextId = "";
+    if (isFirstTimeLog) {
+        var match = lineId.match(/^Line\s+(\d+)$/i);
+        if (match) { var num = parseInt(match[1]); nextId = "Line " + (num + 1); }
+    }
+    clearLineInputs(nextId);
+  }
+
+  function editLine(index) {
+    var item = batchList[index];
+    document.getElementById('lineId').value = item.lineId;
+    document.getElementById('brand').value = item.brand;
+    if (item.brewery.indexOf("Other - ") === 0) {
+      document.getElementById('brewery').value = "Other";
+      document.getElementById('breweryOther').value = item.brewery.substring(8); 
+    } else if (item.brewery === "Other") {
+      document.getElementById('brewery').value = "Other";
+    } else {
+      document.getElementById('brewery').value = item.brewery;
+    }
+    checkBreweryOther();
+    document.getElementById('splitLine').checked = (item.splitLine === 'on');
+    document.getElementById('pointsDispense').value = item.pointsDispense || "";
+    toggleSplitSection();
+    document.getElementById('rotatorLine').checked = (item.rotatorLine === 'on');
+    setButtonGroup('cleaned', item.cleaned);
+    removeLine(index); 
+    window.scrollTo({ top: 400, behavior: 'smooth' }); // Scroll to Tap Details
+  }
+
+  function removeLine(index) {
+    batchList.splice(index, 1);
+    renderQueue();
+  }
+
+  function renderQueue() {
+    batchList.sort(function(a, b) {
+        return a.lineId.localeCompare(b.lineId, undefined, {numeric: true, sensitivity: 'base'});
+    });
+    
+    var container = document.getElementById('batchQueue');
+    var card = document.getElementById('queueCard');
+    var submitBtn = document.getElementById('submitBatchBtn');
+
+    submitBtn.innerText = "Submit Batch (" + batchList.length + ")";
+    
+    if (batchList.length === 0) {
+      container.innerHTML = "";
+      card.style.display = 'none';
+      submitBtn.disabled = true;
+      return;
+    }
+
+    card.style.display = 'block';
+    submitBtn.disabled = false;
+    container.innerHTML = "";
+
+    batchList.forEach(function(item, index) {
+      var div = document.createElement('div');
+      div.className = 'queue-item';
+      
+      // --- VISUAL LOGIC WITH NON-BREAKING SPACES ---
+      var rotatorLabel = item.rotatorLine === 'on' ? "<span class='status-tag rotator-tag'>ROTATOR</span>" : "";
+      
+      var cleanTag = "";
+      if (item.cleaned === 'Yes') cleanTag = "<span class='status-tag tag-yes'>CLEANED</span>";
+      else if (item.cleaned === 'No') cleanTag = "<span class='status-tag tag-no'>NOT&nbsp;CLEANED</span>";
+      else cleanTag = "<span class='status-tag tag-uncertain'>UNKNOWN</span>";
+
+      var splitTag = "";
+      if (item.splitLine === 'on') {
+          var count = item.pointsDispense || "?";
+          splitTag = "<span class='status-tag tag-split'>SPLIT&nbsp;-&nbsp;" + count + "</span>&nbsp;";
+      }
+
+      var detailsHTML = "<div class='queue-content'>" +
+        "<div><span class='line-id-tag'>" + item.lineId + "</span></div>" +
+        "<span class='brewery-name'>" + item.brewery + "</span>" +
+        "<span class='brand-name'>" + (item.brand ? item.brand : "No Brand") + "</span>" +
+        "<div class='queue-tags'>" + splitTag + cleanTag + rotatorLabel + "</div>" +
+        "</div>";
+        
+      var editIcon = '<svg class="btn-icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
+      var deleteIcon = '<svg class="btn-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>';
+
+      var btns = "<div class='btn-mini-group'>" +
+          "<button class='action-icon-btn edit-btn' onclick='editLine("+index+")' title='Edit'>" + editIcon + "</button>" +
+          "<button class='action-icon-btn delete-btn' onclick='removeLine("+index+")' title='Delete'>" + deleteIcon + "</button>" +
+          "</div>";
+      
+      div.innerHTML = detailsHTML + btns;
+      container.appendChild(div);
+    });
+  }
+
+  function clearLineInputs(suggestedId) {
+    document.getElementById('lineId').value = suggestedId || "";
+    document.getElementById('brewery').value = "";
+    document.getElementById('breweryOther').value = "";
+    checkBreweryOther();
+    document.getElementById('brand').value = "";
+    document.getElementById('splitLine').checked = false;
+    toggleSplitSection();
+    setButtonGroup('cleaned', '');
+    document.getElementById('rotatorLine').checked = false;
+  }
+
+  function manualFullClear() {
+    batchList = [];
+    renderQueue();
+    document.getElementById('formContent').reset();
+    document.getElementById('historyNote').classList.add('hidden'); 
+    toggleSplitSection();
+    setButtonGroup('systemType', '');
+    setButtonGroup('cleaned', '');
+    checkBreweryOther();
+    checkCustomerOther();
+    var t = document.getElementById('techName');
+    if (t.getAttribute('data-autofilled') === 'true') {
+          t.value = t.defaultValue; t.readOnly = true;
+          document.getElementById('emailEditLink').classList.remove('hidden');
+    }
+    isFirstTimeLog = false;
+  }
+
+  function submitBatch() {
+    var techName = document.getElementById('techName').value;
+    if (!techName) { alert("Please enter Technician Email."); return; }
+    if (!validateComboBox('customerName', globalCustomerList, 'name')) return;
+    var custName = document.getElementById('customerName').value;
+    if (!custName) { alert("Please select a Customer."); return; }
+    
+    if (custName === 'Other') {
+        var otherText = document.getElementById('customerOther').value;
+        if (!otherText) { alert("Please specify the Customer Name."); return; }
+        custName = "Other - " + otherText;
+    }
+
+    var sysVal = document.getElementById('systemType').value;
+    if (!sysVal) { alert("Please select System Type."); return; }
+    var totalTaps = document.getElementById('totalTaps').value;
+    if (!totalTaps) { alert("Please enter Total Taps."); return; }
+
+    var payload = {
+      common: {
+        techName: techName, customerName: custName,
+        customerAddress: document.getElementById('customerAddress').value,
+        systemType: sysVal, totalTaps: totalTaps
+      },
+      lines: batchList
+    };
+
+    var btn = document.getElementById('submitBatchBtn');
+    btn.disabled = true;
+    btn.innerText = "Sending " + batchList.length + " lines...";
+
+    if (typeof google === 'undefined') {
+      setTimeout(function() {
+          manualFullClear(); 
+          document.getElementById('message').innerText = "Batch Saved!";
+          setTimeout(() => document.getElementById('message').innerText = "", 3000);
+      }, 1500);
+      return;
+    }
+
+    google.script.run
+      .withSuccessHandler(function() {
+        manualFullClear();
+        document.getElementById('message').innerText = "Batch Saved Successfully!";
+        setTimeout(() => document.getElementById('message').innerText = "", 3000);
+      })
+      .withFailureHandler(function(error) {
+        btn.disabled = false;
+        btn.innerText = "Submit Batch (" + batchList.length + ")";
+        alert("Error: " + error.message);
+      })
+      .processBatch(payload);
+  }
+
+  function enableEmailEdit() {
+    var t = document.getElementById('techName');
+    t.readOnly = false; t.focus(); t.select();
+    document.getElementById('emailEditLink').classList.add('hidden');
+  }
+
+  function selectOption(id, val, el) {
+    document.getElementById(id).value = val;
+    var group = el.parentElement;
+    for (var i=0; i < group.children.length; i++) group.children[i].classList.remove('selected');
+    el.classList.add('selected');
+  }
+
+  function setButtonGroup(id, val) {
+      document.getElementById(id).value = val;
+      var group = document.getElementById(id + 'Group');
+      if (!group) return;
+      for (var i=0; i < group.children.length; i++) {
+        if (group.children[i].innerText === val) group.children[i].classList.add('selected');
+        else group.children[i].classList.remove('selected');
+      }
+  }
+
+  function checkBreweryOther() {
+      var v = document.getElementById('brewery').value;
+      var c = document.getElementById('breweryOtherContainer');
+      var i = document.getElementById('breweryOther');
+      if (v === 'Other') { c.classList.remove('hidden'); i.removeAttribute('required'); }
+      else { c.classList.add('hidden'); i.removeAttribute('required'); i.value = ""; }
+  }
+
+  function toggleSplitSection() {
+    var c = document.getElementById('splitLine').checked;
+    var s = document.getElementById('splitSection');
+    var i = document.getElementById('pointsDispense');
+    if (c) { 
+        s.classList.remove('hidden'); 
+        i.setAttribute('required','true'); 
+        if (!i.value) i.value = 2; 
+    } else { 
+        s.classList.add('hidden'); 
+        i.removeAttribute('required'); 
+        i.value = ""; 
+    }
+  }
+  
+  function adjustPoints(delta) {
+    var input = document.getElementById('pointsDispense');
+    var val = parseInt(input.value) || 0;
+    var newVal = val + delta;
+    if (newVal < 1) newVal = 1;
+    input.value = newVal;
+  }
+
+  function validateComboBox(id, list, prop) {
+    var el = document.getElementById(id);
+    var val = el.value;
+    var exists = prop ? list.some(i => i[prop] === val) : list.includes(val);
+    if (!exists && val !== "") {
+        alert("Invalid Selection: '" + val + "' not in list.");
+        el.value = ""; el.classList.add('error-border');
+        return false;
+    }
+    el.classList.remove('error-border');
+    return true;
+  }
+</script>
