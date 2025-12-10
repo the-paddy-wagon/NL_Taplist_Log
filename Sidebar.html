@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+    
+    <!-- MOBILE WEB APP SETTINGS -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Tap Log">
+
+    <!-- FONTS: Added 300 weight as requested -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Roboto+Slab:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+      :root {
+        /* Brand Colors (Updated from Dashboard) */
+        --nl-navy: #003366;
+        --nl-red: #A6192E;
+        --nl-bg-grey: #F4F6F9;
+        --nl-white: #FFFFFF;
+        --nl-text-main: #333333;
+        --nl-text-light: #666666;
+        
+        /* Pastel Badge Colors (Friendly Industrial) */
+        --badge-green-bg: #E8F8F0;
+        --badge-green-text: #27AE60;
+        --badge-red-bg: #FDEDEC;
+        --badge-red-text: #C0392B;
+        --badge-yellow-bg: #FEF9E7;
+        --badge-yellow-text: #D4AC0D;
+        --badge-blue-bg: #EBF5FB;
+        --badge-blue-text: #2980B9;
+        --badge-purple-bg: #F5EEF8;
+        --badge-purple-text: #8E44AD;
+        
+        /* UI Dimensions */
+        --radius-card: 16px;
+        --radius-btn: 25px;
+        --shadow-soft: 0 4px 15px rgba(0,0,0,0.05);
+      }
+
+      body {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 300; /* Light weight base */
+        background-color: var(--nl-bg-grey);
+        color: var(--nl-text-main);
+        margin: 0;
+        padding-bottom: 100px;
+      }
+
+      /* --- NEW NAVBAR STYLE --- */
+      .navbar {
+        background-color: var(--nl-navy);
+        background: linear-gradient(135deg, #003366 0%, #004488 100%);
+        padding: 1rem 1.5rem; 
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+        margin-bottom: 20px;
+      }
+
+      .brand-logo {
+        font-family: 'Roboto Slab', serif; 
+        font-weight: 600;
+        font-size: 1.3rem; 
+        color: var(--nl-white);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        display: flex;
+        flex-direction: row;
+        align-items: center; 
+        gap: 5px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.2); 
+      }
+
+      .brand-logo span {
+        font-family: 'Montserrat', sans-serif; 
+        font-weight: 300; 
+        color: var(--nl-white); 
+        letter-spacing: 1px; 
+      }
+
+      .app-badge {
+        color: var(--nl-white);
+        font-size: 0.8rem;
+        font-weight: 400;
+        opacity: 0.95;
+        background: rgba(255,255,255,0.1);
+        padding: 6px 12px;
+        border-radius: 20px; 
+      }
+
+      /* --- CARDS & LAYOUT --- */
+      .content-card {
+        background: var(--nl-white);
+        border-radius: var(--radius-card);
+        padding: 1.8rem;
+        margin: 0 15px 20px 15px;
+        box-shadow: var(--shadow-soft);
+        transition: transform 0.2s ease;
+      }
+      
+      .content-card:hover {
+        transform: translateY(-2px);
+      }
+
+      .section-title {
+        font-family: 'Roboto Slab', serif;
+        font-size: 18px;
+        color: var(--nl-navy);
+        margin-bottom: 15px;
+        border-bottom: 2px solid var(--nl-bg-grey);
+        padding-bottom: 10px;
+      }
+
+      /* --- INPUTS --- */
+      .form-group { margin-bottom: 20px; }
+      
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--nl-navy);
+      }
+
+      .input-helper {
+        font-size: 12px;
+        color: var(--nl-text-light);
+        text-decoration: underline;
+        cursor: pointer;
+        margin-top: 5px;
+        display: inline-block;
+      }
+
+      input[type="text"],
+      input[type="number"],
+      input[type="email"],
+      input[type="search"],
+      select {
+        width: 100%;
+        padding: 14px;
+        border: 2px solid #E0E6ED;
+        border-radius: 12px;
+        box-sizing: border-box;
+        font-size: 15px;
+        font-family: 'Montserrat', sans-serif;
+        background-color: #FAFBFC;
+        transition: all 0.2s;
+        -webkit-appearance: none;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: var(--nl-navy);
+        background-color: var(--nl-white);
+        box-shadow: 0 0 0 4px rgba(0, 51, 102, 0.1);
+      }
+
+      input[readonly] {
+        background-color: #F0F2F5;
+        border-color: transparent;
+        color: var(--nl-text-light);
+      }
+
+      /* --- BUTTON GROUPS --- */
+      .btn-group { display: flex; gap: 10px; width: 100%; }
+      
+      .btn-option {
+        flex: 1;
+        padding: 12px 5px;
+        background-color: var(--nl-white);
+        border: 2px solid #E0E6ED;
+        border-radius: var(--radius-btn);
+        text-align: center;
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--nl-text-light);
+        transition: all 0.2s ease;
+        user-select: none;
+        font-size: 13px;
+      }
+
+      .btn-option:active { transform: scale(0.98); }
+
+      .btn-option.selected {
+        background-color: var(--nl-navy);
+        color: var(--nl-white);
+        border-color: var(--nl-navy);
+        box-shadow: 0 4px 10px rgba(0, 51, 102, 0.2);
+      }
+
+      /* --- CHECKBOX --- */
+      .checkbox-container {
+        display: flex;
+        align-items: center;
+        background: #FAFBFC;
+        padding: 15px;
+        border: 2px solid #E0E6ED;
+        border-radius: 12px;
+        cursor: pointer;
+      }
+      .checkbox-container:hover { border-color: var(--nl-navy); }
+      
+      .checkbox-container input {
+        margin-right: 15px;
+        width: 20px;
+        height: 20px;
+        accent-color: var(--nl-red);
+      }
+      
+      .checkbox-container label {
+        margin-bottom: 0;
+        cursor: pointer;
+        flex: 1;
+        font-weight: 500;
+      }
+
+      /* --- NUMBER CONTROL --- */
+      .number-control { display: flex; align-items: center; gap: 8px; }
+      
+      .control-btn {
+        width: 48px; height: 48px;
+        border: 2px solid #E0E6ED;
+        background: var(--nl-white);
+        border-radius: 50%;
+        font-size: 22px; font-weight: bold;
+        color: var(--nl-navy);
+        cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        user-select: none; transition: all 0.2s;
+      }
+      .control-btn:active {
+        background: var(--nl-navy); color: var(--nl-white); transform: scale(0.9);
+      }
+      .number-control input {
+        text-align: center; font-weight: bold; font-size: 18px;
+        color: var(--nl-navy); border-color: var(--nl-navy);
+      }
+
+      /* --- CONDITIONAL BOX --- */
+      .conditional-box {
+        margin-top: 15px; padding: 20px;
+        background-color: var(--badge-blue-bg);
+        border-radius: 12px;
+        border: 1px dashed var(--badge-blue-text);
+      }
+      .hidden { display: none; }
+
+      /* --- BATCH LIST --- */
+      #batchQueue { margin-top: 10px; border: 1px solid #dfe1e5; border-radius: 8px; background: #fff; overflow: hidden; }
+      
+      .queue-item {
+        padding: 16px; border-bottom: 1px solid #eee;
+        display: flex; justify-content: space-between; align-items: flex-start;
+        gap: 10px;
+      }
+      .queue-item:last-child { border-bottom: none; }
+
+      .queue-content { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+
+      .line-id-tag {
+        display: inline-block;
+        background-color: var(--badge-blue-bg);
+        color: var(--badge-blue-text);
+        font-family: 'Roboto Slab', serif;
+        font-size: 11px; font-weight: 700;
+        padding: 4px 8px; border-radius: 4px;
+        text-transform: uppercase; letter-spacing: 0.5px;
+        margin-bottom: 2px; align-self: flex-start;
+      }
+
+      .brewery-name {
+        font-size: 16px; font-weight: 600; color: var(--nl-text-main);
+        display: block; line-height: 1.3;
+      }
+
+      .brand-name {
+        font-size: 13px; color: var(--nl-text-light); font-weight: 400;
+        display: block; margin-bottom: 6px;
+      }
+
+      .queue-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+      /* Pastel Badges */
+      .status-tag, .rotator-tag {
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 10px;
+        padding: 4px 8px;
+        border-radius: 6px; /* Soft square */
+        letter-spacing: 0.5px;
+        /* Removed margin-right to rely on container gap */
+      }
+
+      .tag-yes { background-color: var(--badge-green-bg); color: var(--badge-green-text); }
+      .tag-no { background-color: var(--badge-red-bg); color: var(--badge-red-text); }
+      .tag-uncertain { background-color: #F2F4F4; color: var(--nl-text-light); }
+      .tag-split { background-color: var(--badge-purple-bg); color: var(--badge-purple-text); }
+      
+      .rotator-tag { background-color: var(--badge-yellow-bg); color: var(--badge-yellow-text); }
+
+      .btn-mini-group { display: flex; gap: 12px; margin-top: 4px; }
+      
+      .action-icon-btn {
+        width: 36px; height: 36px; border-radius: 50%; border: none;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; transition: transform 0.2s;
+      }
+      .action-icon-btn:hover { transform: scale(1.1); }
+      
+      .edit-btn { background-color: var(--badge-blue-bg); color: var(--nl-navy); }
+      .delete-btn { background-color: var(--badge-red-bg); color: var(--nl-red); }
+      
+      .btn-icon { width: 18px; height: 18px; stroke-width: 2.5; stroke: currentColor; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+      /* --- MAIN BUTTONS --- */
+      .add-btn {
+        width: 100%; padding: 16px;
+        background-color: var(--nl-navy);
+        color: var(--nl-white);
+        border: none; border-radius: var(--radius-btn);
+        font-family: 'Montserrat', sans-serif; font-size: 15px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 1px;
+        cursor: pointer; margin-top: 20px;
+        box-shadow: var(--shadow-soft); transition: transform 0.2s;
+      }
+      .add-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,51,102,0.15); }
+      .add-btn:active { transform: scale(0.98); }
+
+      .submit-batch-btn {
+        width: 100%; padding: 18px;
+        background-color: var(--nl-red);
+        color: var(--nl-white);
+        border: none; border-radius: var(--radius-btn);
+        font-family: 'Roboto Slab', serif; font-size: 18px; font-weight: 700;
+        cursor: pointer; margin-top: 30px;
+        box-shadow: 0 4px 15px rgba(166, 25, 46, 0.3); transition: transform 0.2s;
+      }
+      .submit-batch-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(166, 25, 46, 0.4); }
+      .submit-batch-btn:disabled { background-color: #BDC3C7; box-shadow: none; cursor: not-allowed; transform: none; }
+
+      #historyNote { font-size: 13px; text-align: center; margin: 10px 20px 20px; padding: 12px; border-radius: 12px; font-weight: 500; }
+      #loading { text-align: center; margin-top: 60px; color: var(--nl-navy); font-family: 'Roboto Slab', serif; }
+      #historySpinner { color: var(--nl-navy); font-size: 13px; margin-top: 8px; font-style: italic; font-weight: 500; }
+      .error-border { border-color: var(--nl-red) !important; background-color: var(--badge-red-bg) !important; }
+
+    </style>
+  </head>
+  <body>
+
+    <div id="loading">
+      <p>Loading System...</p>
+    </div>
+
+    <form id="formContent" onsubmit="event.preventDefault();" style="display:none;">
+      
+      <!-- NEW NAVBAR -->
+      <nav class="navbar">
+        <div class="brand-logo">
+           Northern<span>Lines</span>
+        </div>
+        <div class="app-badge">
+           Tap Log
+        </div>
+      </nav>
+
+      <!-- TECHNICIAN INFO CARD -->
+      <div class="content-card">
+        <div class="form-group">
+          <label>Technician ID</label>
+          <input type="text" id="techName" name="techName" placeholder="Enter your email">
+          <span id="emailEditLink" class="input-helper hidden" onclick="enableEmailEdit()">Not your work email? Click to edit</span>
+        </div>
+      </div>
+
+      <!-- CUSTOMER INFO CARD -->
+      <div class="content-card">
+        <div class="section-title">Customer Information</div>
+
+        <div class="form-group">
+          <label>Customer Name</label>
+          <input type="search" id="customerName" name="customerName" list="customerList" placeholder="Search Customer..." required onchange="onCustomerSelect()" autocomplete="off">
+          <div id="historySpinner" class="hidden">Loading previous data...</div>
+          <datalist id="customerList"></datalist>
+          
+          <div id="customerOtherContainer" class="conditional-box hidden" style="margin-top: 15px;">
+             <label>Specify Customer Name (Required):</label>
+             <input type="text" id="customerOther" placeholder="e.g. New Bar & Grill">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Address</label>
+          <input type="text" id="customerAddress" name="customerAddress" readonly>
+        </div>
+
+        <div class="form-group">
+          <label>System Type</label>
+          <input type="hidden" id="systemType" name="systemType">
+          <div class="btn-group" id="systemTypeGroup">
+            <div class="btn-option" onclick="selectOption('systemType', 'Direct Draw', this)">Direct Draw</div>
+            <div class="btn-option" onclick="selectOption('systemType', 'Remote Draw', this)">Remote Draw</div>
+            <div class="btn-option" onclick="selectOption('systemType', 'Other', this)">Other</div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label>Total Number of Taps</label>
+          <input type="number" id="totalTaps" name="totalTaps" required min="0">
+        </div>
+      </div>
+
+      <!-- HISTORY NOTIFICATION -->
+      <div id="historyNote" class="hidden"></div>
+
+      <!-- TAP DETAILS CARD -->
+      <div class="content-card">
+        <div class="section-title">Add Tap Details</div>
+        
+        <div class="form-group">
+          <label>Line ID</label>
+          <input type="text" name="lineId" id="lineId" placeholder="Line 1">
+        </div>
+
+        <div class="form-group">
+          <label>Brewery</label>
+          <input type="search" id="brewery" name="brewery" list="breweryList" placeholder="Search Brewery..." autocomplete="off" oninput="checkBreweryOther()">
+          <datalist id="breweryList"></datalist>
+          <div id="breweryOtherContainer" class="conditional-box hidden" style="margin-top: 15px;">
+             <label>Specify Brewery Name (Optional):</label>
+             <input type="text" id="breweryOther" placeholder="e.g. Local Microbrew">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Brand (Optional)</label>
+          <input type="text" name="brand" id="brand" placeholder="Pale Ale">
+        </div>
+
+        <!-- SPLIT LINE LOGIC -->
+        <div class="form-group">
+          <div class="checkbox-container">
+            <input type="checkbox" id="splitLine" name="splitLine" onchange="toggleSplitSection()">
+            <label for="splitLine">Is this line Split?</label>
+          </div>
+        </div>
+
+        <div id="splitSection" class="conditional-box hidden form-group">
+          <label style="margin-bottom:12px; text-align:center;">How many points of dispense?</label>
+          <div class="number-control">
+            <div class="control-btn" onclick="adjustPoints(-1)">-</div>
+            <input type="number" id="pointsDispense" name="pointsDispense" min="1" step="1" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+            <div class="control-btn" onclick="adjustPoints(1)">+</div>
+          </div>
+        </div>
+
+        <!-- ROTATOR LOGIC -->
+        <div class="form-group">
+          <div class="checkbox-container">
+            <input type="checkbox" id="rotatorLine" name="rotatorLine">
+            <label for="rotatorLine">Is this a Rotator Line?</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Did we clean this line?</label>
+          <input type="hidden" id="cleaned" name="cleaned">
+          <div class="btn-group" id="cleanedGroup">
+            <div class="btn-option" onclick="selectOption('cleaned', 'Yes', this)">Yes</div>
+            <div class="btn-option" onclick="selectOption('cleaned', 'No', this)">No</div>
+            <div class="btn-option" onclick="selectOption('cleaned', 'Uncertain', this)">Uncertain</div>
+          </div>
+        </div>
+
+        <button type="button" class="add-btn" onclick="addLineToList()">+ ADD LINE TO LIST</button>
+      </div>
+
+      <!-- BATCH LIST CARD -->
+      <div class="content-card" id="queueCard" style="display:none;">
+        <div class="section-title" id="queueHeader">Batch List</div>
+        <div id="batchQueue"></div>
+      </div>
+
+      <!-- FINAL SUBMIT -->
+      <div style="padding: 0 15px;">
+        <button type="button" class="submit-batch-btn" id="submitBatchBtn" onclick="submitBatch()" disabled>Submit Batch (0)</button>
+      </div>
+      
+      <div id="message" style="text-align:center; margin-top:20px; font-weight:700; color:var(--nl-navy);"></div>
+
+    </form>
+
+    <script>
+      /* --- JAVASCRIPT LOGIC --- */
+      var globalCustomerList = [];
+      var globalBreweryList = [];
+      var batchList = []; 
+      var inactivityTimer;
+      var isFirstTimeLog = false; 
+
+      window.onload = function() {
+        setupInactivityTimer();
+        if (typeof google === 'undefined') {
+          var mockConfig = {
+            userEmail: "tech@northernlines.com",
+            customers: [{name: "The Prancing Pony", address: "1 Bree Hill"}, {name: "Mos Eisley", address: "Tatooine"}],
+            breweries: ["Shire Brewing", "Outer Rim Ales"],
+            history: { "The Prancing Pony": { systemType: "Direct Draw", totalTaps: 4, timestamp: "10/25/2023, 2:30 PM" } }
+          };
+          populateForm(mockConfig);
+        } else {
+          google.script.run.withSuccessHandler(populateForm).withFailureHandler(showError).getFormConfig();
+        }
+      };
+
+      function showError(err) {
+         document.getElementById('loading').innerHTML = "<p style='color:var(--nl-red); font-weight:bold;'>Error: " + err.message + "</p>";
+      }
+
+      function setupInactivityTimer() {
+        ['mousemove','keypress','click','change','touchstart'].forEach(evt => document.addEventListener(evt, resetTimer, false));
+        resetTimer();
+      }
+      function resetTimer() {
+        clearTimeout(inactivityTimer);
+        inactivityTimer = setTimeout(function() { manualFullClear(); document.getElementById('message').innerText = "Session cleared due to inactivity."; }, 1800000); 
+      }
+
+      function populateForm(config) {
+        var t = document.getElementById('techName');
+        if (config.userEmail) {
+          t.value = config.userEmail; t.defaultValue = config.userEmail; t.readOnly = true;
+          t.setAttribute('data-autofilled', 'true');
+          document.getElementById('emailEditLink').classList.remove('hidden');
+        } else {
+          t.readOnly = false; document.getElementById('emailEditLink').classList.add('hidden');
+        }
+
+        globalCustomerList = config.customers || [];
+        globalBreweryList = config.breweries || [];
+        if (!globalBreweryList.includes("Other")) globalBreweryList.push("Other");
+        if (!globalCustomerList.some(c => c.name === "Other")) globalCustomerList.push({name: "Other", address: ""});
+
+        var cl = document.getElementById('customerList'); cl.innerHTML = "";
+        globalCustomerList.forEach(c => { var o=document.createElement('option'); o.value=c.name; cl.appendChild(o); });
+
+        var bl = document.getElementById('breweryList'); bl.innerHTML = "";
+        globalBreweryList.forEach(b => { var o=document.createElement('option'); o.value=b; bl.appendChild(o); });
+
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('formContent').style.display = 'block';
+      }
+
+      function onCustomerSelect() {
+        var inputVal = document.getElementById('customerName').value;
+        var addressInput = document.getElementById('customerAddress');
+        
+        checkCustomerOther();
+        
+        if (inputVal === 'Other') {
+           addressInput.value = "";
+           fillHistory(null); return;
+        }
+        
+        var customerObj = globalCustomerList.find(c => c.name === inputVal);
+        
+        if (customerObj) {
+          addressInput.value = customerObj.address;
+          document.getElementById('historySpinner').classList.remove('hidden');
+          
+          if (typeof google === 'undefined') {
+             setTimeout(() => { fillHistory(null); }, 500); 
+          } else {
+             google.script.run.withSuccessHandler(fillHistory).withFailureHandler(function(err){
+                  document.getElementById('historySpinner').innerText = "Error: " + err.message;
+                  document.getElementById('historySpinner').style.color = "var(--nl-red)";
+             }).getCustomerHistory(inputVal);
+          }
+        } else {
+          addressInput.value = "";
+          fillHistory(null); 
+        }
+      }
+
+      function checkCustomerOther() {
+         var val = document.getElementById('customerName').value;
+         var container = document.getElementById('customerOtherContainer');
+         var input = document.getElementById('customerOther');
+         if (val === 'Other') { container.classList.remove('hidden'); input.setAttribute('required', 'true'); } 
+         else { container.classList.add('hidden'); input.removeAttribute('required'); input.value = ""; }
+      }
+
+      function fillHistory(historyData) {
+        document.getElementById('historySpinner').classList.add('hidden');
+        var tapsInput = document.getElementById('totalTaps');
+        var noteDiv = document.getElementById('historyNote');
+
+        if (historyData) {
+          isFirstTimeLog = false;
+          setButtonGroup('systemType', historyData.systemType || "");
+          tapsInput.value = historyData.totalTaps || "";
+          
+          noteDiv.innerHTML = "Last log submitted: <strong>" + historyData.timestamp + "</strong>";
+          noteDiv.style.backgroundColor = "var(--badge-green-bg)";
+          noteDiv.style.color = "var(--badge-green-text)";
+          noteDiv.classList.remove('hidden');
+
+          if (historyData.lines && historyData.lines.length > 0) {
+            batchList = JSON.parse(JSON.stringify(historyData.lines));
+            renderQueue();
+          } else {
+            batchList = [];
+            renderQueue();
+          }
+        } else {
+          isFirstTimeLog = true;
+          setButtonGroup('systemType', "");
+          tapsInput.value = "";
+          batchList = [];
+          renderQueue();
+          
+          noteDiv.innerText = "This is the first Tap List logged for this customer!";
+          noteDiv.style.backgroundColor = "var(--badge-blue-bg)";
+          noteDiv.style.color = "var(--badge-blue-text)";
+          noteDiv.classList.remove('hidden');
+          document.getElementById('lineId').value = "Line 1";
+        }
+      }
+
+      function addLineToList() {
+        var lineId = document.getElementById('lineId').value;
+        if (!lineId) { alert("Please enter a Line ID."); return; }
+        if (!validateComboBox('brewery', globalBreweryList, null)) return;
+        var brewVal = document.getElementById('brewery').value;
+        if (!brewVal) { alert("Please select a Brewery."); return; }
+        var cleanVal = document.getElementById('cleaned').value;
+        if (!cleanVal) { alert("Please select if line was cleaned."); return; }
+
+        if (brewVal === 'Other') {
+           var otherText = document.getElementById('breweryOther').value;
+           if (otherText && otherText.trim() !== "") brewVal = "Other - " + otherText;
+        }
+
+        var lineObj = {
+           lineId: lineId,
+           brewery: brewVal,
+           brand: document.getElementById('brand').value,
+           splitLine: document.getElementById('splitLine').checked ? 'on' : 'off',
+           pointsDispense: document.getElementById('pointsDispense').value,
+           cleaned: cleanVal,
+           rotatorLine: document.getElementById('rotatorLine').checked ? 'on' : 'off'
+        };
+
+        batchList.push(lineObj);
+        renderQueue();
+        
+        var nextId = "";
+        if (isFirstTimeLog) {
+           var match = lineId.match(/^Line\s+(\d+)$/i);
+           if (match) { var num = parseInt(match[1]); nextId = "Line " + (num + 1); }
+        }
+        clearLineInputs(nextId);
+      }
+
+      function editLine(index) {
+        var item = batchList[index];
+        document.getElementById('lineId').value = item.lineId;
+        document.getElementById('brand').value = item.brand;
+        if (item.brewery.indexOf("Other - ") === 0) {
+          document.getElementById('brewery').value = "Other";
+          document.getElementById('breweryOther').value = item.brewery.substring(8); 
+        } else if (item.brewery === "Other") {
+          document.getElementById('brewery').value = "Other";
+        } else {
+          document.getElementById('brewery').value = item.brewery;
+        }
+        checkBreweryOther();
+        document.getElementById('splitLine').checked = (item.splitLine === 'on');
+        document.getElementById('pointsDispense').value = item.pointsDispense || "";
+        toggleSplitSection();
+        document.getElementById('rotatorLine').checked = (item.rotatorLine === 'on');
+        setButtonGroup('cleaned', item.cleaned);
+        removeLine(index); 
+        window.scrollTo({ top: 400, behavior: 'smooth' }); // Scroll to Tap Details
+      }
+
+      function removeLine(index) {
+        batchList.splice(index, 1);
+        renderQueue();
+      }
+
+      function renderQueue() {
+        batchList.sort(function(a, b) {
+           return a.lineId.localeCompare(b.lineId, undefined, {numeric: true, sensitivity: 'base'});
+        });
+        
+        var container = document.getElementById('batchQueue');
+        var card = document.getElementById('queueCard');
+        var submitBtn = document.getElementById('submitBatchBtn');
+
+        submitBtn.innerText = "Submit Batch (" + batchList.length + ")";
+        
+        if (batchList.length === 0) {
+          container.innerHTML = "";
+          card.style.display = 'none';
+          submitBtn.disabled = true;
+          return;
+        }
+
+        card.style.display = 'block';
+        submitBtn.disabled = false;
+        container.innerHTML = "";
+
+        batchList.forEach(function(item, index) {
+          var div = document.createElement('div');
+          div.className = 'queue-item';
+          
+          // --- VISUAL LOGIC WITH NON-BREAKING SPACES ---
+          var rotatorLabel = item.rotatorLine === 'on' ? "<span class='status-tag rotator-tag'>ROTATOR</span>" : "";
+          
+          var cleanTag = "";
+          if (item.cleaned === 'Yes') cleanTag = "<span class='status-tag tag-yes'>CLEANED</span>";
+          else if (item.cleaned === 'No') cleanTag = "<span class='status-tag tag-no'>NOT&nbsp;CLEANED</span>";
+          else cleanTag = "<span class='status-tag tag-uncertain'>UNKNOWN</span>";
+
+          var splitTag = "";
+          if (item.splitLine === 'on') {
+              var count = item.pointsDispense || "?";
+              splitTag = "<span class='status-tag tag-split'>SPLIT&nbsp;-&nbsp;" + count + "</span>&nbsp;";
+          }
+
+          var detailsHTML = "<div class='queue-content'>" +
+            "<div><span class='line-id-tag'>" + item.lineId + "</span></div>" +
+            "<span class='brewery-name'>" + item.brewery + "</span>" +
+            "<span class='brand-name'>" + (item.brand ? item.brand : "No Brand") + "</span>" +
+            "<div class='queue-tags'>" + splitTag + cleanTag + rotatorLabel + "</div>" +
+            "</div>";
+            
+          var editIcon = '<svg class="btn-icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
+          var deleteIcon = '<svg class="btn-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>';
+
+          var btns = "<div class='btn-mini-group'>" +
+             "<button class='action-icon-btn edit-btn' onclick='editLine("+index+")' title='Edit'>" + editIcon + "</button>" +
+             "<button class='action-icon-btn delete-btn' onclick='removeLine("+index+")' title='Delete'>" + deleteIcon + "</button>" +
+             "</div>";
+          
+          div.innerHTML = detailsHTML + btns;
+          container.appendChild(div);
+        });
+      }
+
+      function clearLineInputs(suggestedId) {
+        document.getElementById('lineId').value = suggestedId || "";
+        document.getElementById('brewery').value = "";
+        document.getElementById('breweryOther').value = "";
+        checkBreweryOther();
+        document.getElementById('brand').value = "";
+        document.getElementById('splitLine').checked = false;
+        toggleSplitSection();
+        setButtonGroup('cleaned', '');
+        document.getElementById('rotatorLine').checked = false;
+      }
+
+      function manualFullClear() {
+        batchList = [];
+        renderQueue();
+        document.getElementById('formContent').reset();
+        document.getElementById('historyNote').classList.add('hidden'); 
+        toggleSplitSection();
+        setButtonGroup('systemType', '');
+        setButtonGroup('cleaned', '');
+        checkBreweryOther();
+        checkCustomerOther();
+        var t = document.getElementById('techName');
+        if (t.getAttribute('data-autofilled') === 'true') {
+             t.value = t.defaultValue; t.readOnly = true;
+             document.getElementById('emailEditLink').classList.remove('hidden');
+        }
+        isFirstTimeLog = false;
+      }
+
+      function submitBatch() {
+        var techName = document.getElementById('techName').value;
+        if (!techName) { alert("Please enter Technician Email."); return; }
+        if (!validateComboBox('customerName', globalCustomerList, 'name')) return;
+        var custName = document.getElementById('customerName').value;
+        if (!custName) { alert("Please select a Customer."); return; }
+        
+        if (custName === 'Other') {
+           var otherText = document.getElementById('customerOther').value;
+           if (!otherText) { alert("Please specify the Customer Name."); return; }
+           custName = "Other - " + otherText;
+        }
+
+        var sysVal = document.getElementById('systemType').value;
+        if (!sysVal) { alert("Please select System Type."); return; }
+        var totalTaps = document.getElementById('totalTaps').value;
+        if (!totalTaps) { alert("Please enter Total Taps."); return; }
+
+        var payload = {
+          common: {
+            techName: techName, customerName: custName,
+            customerAddress: document.getElementById('customerAddress').value,
+            systemType: sysVal, totalTaps: totalTaps
+          },
+          lines: batchList
+        };
+
+        var btn = document.getElementById('submitBatchBtn');
+        btn.disabled = true;
+        btn.innerText = "Sending " + batchList.length + " lines...";
+
+        if (typeof google === 'undefined') {
+          setTimeout(function() {
+             manualFullClear(); 
+             document.getElementById('message').innerText = "Batch Saved!";
+             setTimeout(() => document.getElementById('message').innerText = "", 3000);
+          }, 1500);
+          return;
+        }
+
+        google.script.run
+          .withSuccessHandler(function() {
+            manualFullClear();
+            document.getElementById('message').innerText = "Batch Saved Successfully!";
+            setTimeout(() => document.getElementById('message').innerText = "", 3000);
+          })
+          .withFailureHandler(function(error) {
+            btn.disabled = false;
+            btn.innerText = "Submit Batch (" + batchList.length + ")";
+            alert("Error: " + error.message);
+          })
+          .processBatch(payload);
+      }
+
+      function enableEmailEdit() {
+        var t = document.getElementById('techName');
+        t.readOnly = false; t.focus(); t.select();
+        document.getElementById('emailEditLink').classList.add('hidden');
+      }
+
+      function selectOption(id, val, el) {
+        document.getElementById(id).value = val;
+        var group = el.parentElement;
+        for (var i=0; i < group.children.length; i++) group.children[i].classList.remove('selected');
+        el.classList.add('selected');
+      }
+
+      function setButtonGroup(id, val) {
+         document.getElementById(id).value = val;
+         var group = document.getElementById(id + 'Group');
+         if (!group) return;
+         for (var i=0; i < group.children.length; i++) {
+           if (group.children[i].innerText === val) group.children[i].classList.add('selected');
+           else group.children[i].classList.remove('selected');
+         }
+      }
+
+      function checkBreweryOther() {
+         var v = document.getElementById('brewery').value;
+         var c = document.getElementById('breweryOtherContainer');
+         var i = document.getElementById('breweryOther');
+         if (v === 'Other') { c.classList.remove('hidden'); i.removeAttribute('required'); }
+         else { c.classList.add('hidden'); i.removeAttribute('required'); i.value = ""; }
+      }
+
+      function toggleSplitSection() {
+        var c = document.getElementById('splitLine').checked;
+        var s = document.getElementById('splitSection');
+        var i = document.getElementById('pointsDispense');
+        if (c) { 
+           s.classList.remove('hidden'); 
+           i.setAttribute('required','true'); 
+           if (!i.value) i.value = 2; 
+        } else { 
+           s.classList.add('hidden'); 
+           i.removeAttribute('required'); 
+           i.value = ""; 
+        }
+      }
+      
+      function adjustPoints(delta) {
+        var input = document.getElementById('pointsDispense');
+        var val = parseInt(input.value) || 0;
+        var newVal = val + delta;
+        if (newVal < 1) newVal = 1;
+        input.value = newVal;
+      }
+
+      function validateComboBox(id, list, prop) {
+        var el = document.getElementById(id);
+        var val = el.value;
+        var exists = prop ? list.some(i => i[prop] === val) : list.includes(val);
+        if (!exists && val !== "") {
+           alert("Invalid Selection: '" + val + "' not in list.");
+           el.value = ""; el.classList.add('error-border');
+           return false;
+        }
+        el.classList.remove('error-border');
+        return true;
+      }
+    </script>
+  </body>
+</html>
