@@ -1,0 +1,335 @@
+<style>
+  :root {
+    /* Brand Colors (Updated from Dashboard) */
+    --nl-navy: #003366;
+    --nl-red: #A6192E;
+    --nl-bg-grey: #F4F6F9;
+    --nl-white: #FFFFFF;
+    --nl-text-main: #333333;
+    --nl-text-light: #666666;
+    
+    /* Pastel Badge Colors (Friendly Industrial) */
+    --badge-green-bg: #E8F8F0;
+    --badge-green-text: #27AE60;
+    --badge-red-bg: #FDEDEC;
+    --badge-red-text: #C0392B;
+    --badge-yellow-bg: #FEF9E7;
+    --badge-yellow-text: #D4AC0D;
+    --badge-blue-bg: #EBF5FB;
+    --badge-blue-text: #2980B9;
+    --badge-purple-bg: #F5EEF8;
+    --badge-purple-text: #8E44AD;
+    
+    /* UI Dimensions */
+    --radius-card: 16px;
+    --radius-btn: 25px;
+    --shadow-soft: 0 4px 15px rgba(0,0,0,0.05);
+  }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300; /* Light weight base */
+    background-color: var(--nl-bg-grey);
+    color: var(--nl-text-main);
+    margin: 0;
+    padding-bottom: 100px;
+  }
+
+  /* --- NEW NAVBAR STYLE --- */
+  .navbar {
+    background-color: var(--nl-navy);
+    background: linear-gradient(135deg, #003366 0%, #004488 100%);
+    padding: 1rem 1.5rem; 
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+    margin-bottom: 20px;
+  }
+
+  .brand-logo {
+    font-family: 'Roboto Slab', serif; 
+    font-weight: 600;
+    font-size: 1.3rem; 
+    color: var(--nl-white);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: flex;
+    flex-direction: row;
+    align-items: center; 
+    gap: 5px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2); 
+  }
+
+  .brand-logo span {
+    font-family: 'Montserrat', sans-serif; 
+    font-weight: 300; 
+    color: var(--nl-white); 
+    letter-spacing: 1px; 
+  }
+
+  .app-badge {
+    color: var(--nl-white);
+    font-size: 0.8rem;
+    font-weight: 400;
+    opacity: 0.95;
+    background: rgba(255,255,255,0.1);
+    padding: 6px 12px;
+    border-radius: 20px; 
+  }
+
+  /* --- CARDS & LAYOUT --- */
+  .content-card {
+    background: var(--nl-white);
+    border-radius: var(--radius-card);
+    padding: 1.8rem;
+    margin: 0 15px 20px 15px;
+    box-shadow: var(--shadow-soft);
+    transition: transform 0.2s ease;
+  }
+  
+  .content-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .section-title {
+    font-family: 'Roboto Slab', serif;
+    font-size: 18px;
+    color: var(--nl-navy);
+    margin-bottom: 15px;
+    border-bottom: 2px solid var(--nl-bg-grey);
+    padding-bottom: 10px;
+  }
+
+  /* --- INPUTS --- */
+  .form-group { margin-bottom: 20px; }
+  
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--nl-navy);
+  }
+
+  .input-helper {
+    font-size: 12px;
+    color: var(--nl-text-light);
+    text-decoration: underline;
+    cursor: pointer;
+    margin-top: 5px;
+    display: inline-block;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  input[type="search"],
+  select {
+    width: 100%;
+    padding: 14px;
+    border: 2px solid #E0E6ED;
+    border-radius: 12px;
+    box-sizing: border-box;
+    font-size: 15px;
+    font-family: 'Montserrat', sans-serif;
+    background-color: #FAFBFC;
+    transition: all 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--nl-navy);
+    background-color: var(--nl-white);
+    box-shadow: 0 0 0 4px rgba(0, 51, 102, 0.1);
+  }
+
+  input[readonly] {
+    background-color: #F0F2F5;
+    border-color: transparent;
+    color: var(--nl-text-light);
+  }
+
+  /* --- BUTTON GROUPS --- */
+  .btn-group { display: flex; gap: 10px; width: 100%; }
+  
+  .btn-option {
+    flex: 1;
+    padding: 12px 5px;
+    background-color: var(--nl-white);
+    border: 2px solid #E0E6ED;
+    border-radius: var(--radius-btn);
+    text-align: center;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--nl-text-light);
+    transition: all 0.2s ease;
+    user-select: none;
+    font-size: 13px;
+  }
+
+  .btn-option:active { transform: scale(0.98); }
+
+  .btn-option.selected {
+    background-color: var(--nl-navy);
+    color: var(--nl-white);
+    border-color: var(--nl-navy);
+    box-shadow: 0 4px 10px rgba(0, 51, 102, 0.2);
+  }
+
+  /* --- CHECKBOX --- */
+  .checkbox-container {
+    display: flex;
+    align-items: center;
+    background: #FAFBFC;
+    padding: 15px;
+    border: 2px solid #E0E6ED;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .checkbox-container:hover { border-color: var(--nl-navy); }
+  
+  .checkbox-container input {
+    margin-right: 15px;
+    width: 20px;
+    height: 20px;
+    accent-color: var(--nl-red);
+  }
+  
+  .checkbox-container label {
+    margin-bottom: 0;
+    cursor: pointer;
+    flex: 1;
+    font-weight: 500;
+  }
+
+  /* --- NUMBER CONTROL --- */
+  .number-control { display: flex; align-items: center; gap: 8px; }
+  
+  .control-btn {
+    width: 48px; height: 48px;
+    border: 2px solid #E0E6ED;
+    background: var(--nl-white);
+    border-radius: 50%;
+    font-size: 22px; font-weight: bold;
+    color: var(--nl-navy);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    user-select: none; transition: all 0.2s;
+  }
+  .control-btn:active {
+    background: var(--nl-navy); color: var(--nl-white); transform: scale(0.9);
+  }
+  .number-control input {
+    text-align: center; font-weight: bold; font-size: 18px;
+    color: var(--nl-navy); border-color: var(--nl-navy);
+  }
+
+  /* --- CONDITIONAL BOX --- */
+  .conditional-box {
+    margin-top: 15px; padding: 20px;
+    background-color: var(--badge-blue-bg);
+    border-radius: 12px;
+    border: 1px dashed var(--badge-blue-text);
+  }
+  .hidden { display: none; }
+
+  /* --- BATCH LIST --- */
+  #batchQueue { margin-top: 10px; border: 1px solid #dfe1e5; border-radius: 8px; background: #fff; overflow: hidden; }
+  
+  .queue-item {
+    padding: 16px; border-bottom: 1px solid #eee;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 10px;
+  }
+  .queue-item:last-child { border-bottom: none; }
+
+  .queue-content { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+
+  .line-id-tag {
+    display: inline-block;
+    background-color: var(--badge-blue-bg);
+    color: var(--badge-blue-text);
+    font-family: 'Roboto Slab', serif;
+    font-size: 11px; font-weight: 700;
+    padding: 4px 8px; border-radius: 4px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin-bottom: 2px; align-self: flex-start;
+  }
+
+  .brewery-name {
+    font-size: 16px; font-weight: 600; color: var(--nl-text-main);
+    display: block; line-height: 1.3;
+  }
+
+  .brand-name {
+    font-size: 13px; color: var(--nl-text-light); font-weight: 400;
+    display: block; margin-bottom: 6px;
+  }
+
+  .queue-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  /* Pastel Badges */
+  .status-tag, .rotator-tag {
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 10px;
+    padding: 4px 8px;
+    border-radius: 6px; /* Soft square */
+    letter-spacing: 0.5px;
+    /* Removed margin-right to rely on container gap */
+  }
+
+  .tag-yes { background-color: var(--badge-green-bg); color: var(--badge-green-text); }
+  .tag-no { background-color: var(--badge-red-bg); color: var(--badge-red-text); }
+  .tag-uncertain { background-color: #F2F4F4; color: var(--nl-text-light); }
+  .tag-split { background-color: var(--badge-purple-bg); color: var(--badge-purple-text); }
+  
+  .rotator-tag { background-color: var(--badge-yellow-bg); color: var(--badge-yellow-text); }
+
+  .btn-mini-group { display: flex; gap: 12px; margin-top: 4px; }
+  
+  .action-icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform 0.2s;
+  }
+  .action-icon-btn:hover { transform: scale(1.1); }
+  
+  .edit-btn { background-color: var(--badge-blue-bg); color: var(--nl-navy); }
+  .delete-btn { background-color: var(--badge-red-bg); color: var(--nl-red); }
+  
+  .btn-icon { width: 18px; height: 18px; stroke-width: 2.5; stroke: currentColor; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* --- MAIN BUTTONS --- */
+  .add-btn {
+    width: 100%; padding: 16px;
+    background-color: var(--nl-navy);
+    color: var(--nl-white);
+    border: none; border-radius: var(--radius-btn);
+    font-family: 'Montserrat', sans-serif; font-size: 15px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px;
+    cursor: pointer; margin-top: 20px;
+    box-shadow: var(--shadow-soft); transition: transform 0.2s;
+  }
+  .add-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,51,102,0.15); }
+  .add-btn:active { transform: scale(0.98); }
+
+  .submit-batch-btn {
+    width: 100%; padding: 18px;
+    background-color: var(--nl-red);
+    color: var(--nl-white);
+    border: none; border-radius: var(--radius-btn);
+    font-family: 'Roboto Slab', serif; font-size: 18px; font-weight: 700;
+    cursor: pointer; margin-top: 30px;
+    box-shadow: 0 4px 15px rgba(166, 25, 46, 0.3); transition: transform 0.2s;
+  }
+  .submit-batch-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(166, 25, 46, 0.4); }
+  .submit-batch-btn:disabled { background-color: #BDC3C7; box-shadow: none; cursor: not-allowed; transform: none; }
+
+  #historyNote { font-size: 13px; text-align: center; margin: 10px 20px 20px; padding: 12px; border-radius: 12px; font-weight: 500; }
+  #loading { text-align: center; margin-top: 60px; color: var(--nl-navy); font-family: 'Roboto Slab', serif; }
+  #historySpinner { color: var(--nl-navy); font-size: 13px; margin-top: 8px; font-style: italic; font-weight: 500; }
+  .error-border { border-color: var(--nl-red) !important; background-color: var(--badge-red-bg) !important; }
+</style>
