@@ -2,7 +2,9 @@
  * 1. WEB APP ENTRY POINT
  */
 function doGet(e) {
-  return HtmlService.createHtmlOutputFromFile('Sidebar')
+  // CHANGED: Must use createTemplateFromFile to allow includes
+  return HtmlService.createTemplateFromFile('Sidebar')
+      .evaluate()
       .setTitle('Technician Tap Log')
       .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
@@ -21,10 +23,21 @@ function onOpen() {
  * 3. SIDEBAR FUNCTION
  */
 function showSidebar() {
-  var html = HtmlService.createHtmlOutputFromFile('Sidebar')
+  // CHANGED: Must use createTemplateFromFile to allow includes
+  var html = HtmlService.createTemplateFromFile('Sidebar')
+      .evaluate()
       .setTitle('Technician Tap Log')
       .setWidth(450);
   SpreadsheetApp.getUi().showSidebar(html);
+}
+
+/**
+ * NEW: INCLUDE FUNCTION
+ * This allows Sidebar.html to pull in the content of other files.
+ */
+function include(filename) {
+  return HtmlService.createHtmlOutputFromFile(filename)
+      .getContent();
 }
 
 /**
@@ -74,7 +87,6 @@ function getFormConfig() {
     if (brewSheet) {
       var brewMap = getHeaderMap(brewSheet); 
       var brewIdx = brewMap['Brewery'];
-      
       if (brewIdx !== undefined) {
         var brewData = brewSheet.getDataRange().getValues();
         for (var j = 1; j < brewData.length; j++) {
@@ -104,7 +116,7 @@ function getFormConfig() {
  * 5. HELPER: GET HEADER MAP
  */
 function getHeaderMap(sheet, rowNum) {
-  var r = rowNum || 1; 
+  var r = rowNum || 1;
   if (sheet.getLastColumn() < 1 || sheet.getLastRow() < r) return {};
   var headers = sheet.getRange(r, 1, 1, sheet.getLastColumn()).getValues()[0];
   var map = {};
@@ -122,7 +134,6 @@ function getHeaderMap(sheet, rowNum) {
  */
 function getCustomerHistory(customerName) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  
   // --- PART A: Get System Info from 'SystemDetails' ---
   var sysSheet = ss.getSheetByName("SystemDetails");
   var systemInfo = { systemType: "", totalTaps: "" };
@@ -173,12 +184,10 @@ function getCustomerHistory(customerName) {
     var dateB = new Date(b[map['Timestamp']]).getTime();
     return dateB - dateA; 
   });
-
   var latestRow = customerRows[0];
   var latestTime = new Date(latestRow[map['Timestamp']]).getTime();
   
   var batchLines = [];
-  
   for (var k = 0; k < customerRows.length; k++) {
     var row = customerRows[k];
     var rowTime = new Date(row[map['Timestamp']]).getTime();
@@ -191,7 +200,6 @@ function getCustomerHistory(customerName) {
   }
 
   batchLines.reverse();
-
   return {
     timestamp: latestRow[map['Timestamp']].toLocaleString(), 
     systemType: systemInfo.systemType || latestRow[map['System Type']], // Prefer SystemDetails
@@ -232,11 +240,10 @@ function updateSystemDetails(common, timestamp) {
   var map = getHeaderMap(sheet);
   var data = sheet.getDataRange().getValues();
   var rowIndex = -1;
-  
   if (map['Customer Name'] !== undefined) {
     for (var i = 1; i < data.length; i++) {
       if (String(data[i][map['Customer Name']]) === String(common.customerName)) {
-        rowIndex = i + 1; 
+        rowIndex = i + 1;
         break;
       }
     }
@@ -245,7 +252,6 @@ function updateSystemDetails(common, timestamp) {
   var colSys = map['System Type'] !== undefined ? map['System Type'] + 1 : 2;
   var colTaps = map['Total Number of Taps'] !== undefined ? map['Total Number of Taps'] + 1 : 3;
   var colTime = map['Timestamp'] !== undefined ? map['Timestamp'] + 1 : 4;
-
   if (rowIndex > 0) {
     sheet.getRange(rowIndex, colSys).setValue(common.systemType);
     sheet.getRange(rowIndex, colTaps).setValue(common.totalTaps);
@@ -272,34 +278,29 @@ function processBatch(data) {
   var map = getHeaderMap(sheet);
   var lastColIndex = sheet.getLastColumn();
   
-  var common = data.common; 
+  var common = data.common;
   var lines = data.lines;   
   var timestamp = new Date();
   
   // Update the separate SystemDetails sheet
   updateSystemDetails(common, timestamp);
-
   var rowsToWrite = [];
   
   for (var i = 0; i < lines.length; i++) {
     var line = lines[i];
-    
     var newRow = new Array(lastColIndex).fill("");
     
     var isSplit = line.splitLine === 'on' ? "TRUE" : "FALSE";
     var isRotator = line.rotatorLine === 'on' ? "TRUE" : "FALSE";
     var pointsOfDispense = (isSplit === "TRUE") ? line.pointsDispense : 1;
-
     // --- MAPPING DATA TO COLUMNS ---
     if (map['Timestamp'] !== undefined) newRow[map['Timestamp']] = timestamp;
     if (map['Technician Name'] !== undefined) newRow[map['Technician Name']] = common.techName;
     if (map['Customer Name'] !== undefined) newRow[map['Customer Name']] = common.customerName;
-    
     // REMOVED: Address, System Type, and Total Taps are no longer written to the Log
     // if (map['Address'] !== undefined) newRow[map['Address']] = common.customerAddress;
     // if (map['System Type'] !== undefined) newRow[map['System Type']] = common.systemType;
     // if (map['Total Number of Taps'] !== undefined) newRow[map['Total Number of Taps']] = common.totalTaps;
-    
     if (map['Line ID'] !== undefined) newRow[map['Line ID']] = line.lineId;
     if (map['Brewery'] !== undefined) newRow[map['Brewery']] = line.brewery;
     if (map['Brand'] !== undefined) newRow[map['Brand']] = line.brand;
