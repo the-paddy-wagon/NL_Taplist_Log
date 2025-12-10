@@ -136,8 +136,36 @@
   }
 
   function addLineToList() {
-    var lineId = document.getElementById('lineId').value;
-    if (!lineId) { alert("Please enter a Line ID."); return; }
+    // 1. Get the element and the value
+    var lineIdEl = document.getElementById('lineId');
+    var rawValue = lineIdEl.value;
+    
+    // 2. Apply Smart Formatting
+    var formattedId = formatSmartLineId(rawValue);
+    
+    // 3. Basic Validation
+    if (!formattedId) { 
+        alert("Please enter a Line ID."); 
+        lineIdEl.classList.add('error-border');
+        return; 
+    }
+
+    // 4. DUPLICATE CHECK: Prevent adding the same line twice
+    var isDuplicate = batchList.some(function(item) {
+        return item.lineId.toLowerCase() === formattedId.toLowerCase();
+    });
+
+    if (isDuplicate) {
+        alert("Error: '" + formattedId + "' is already in this batch list.");
+        lineIdEl.value = formattedId; // Show user the formatted version
+        lineIdEl.classList.add('error-border'); // Highlight the box
+        return;
+    }
+
+    // Remove error highlighting if valid
+    lineIdEl.classList.remove('error-border');
+
+    // 5. Continue with existing logic...
     if (!validateComboBox('brewery', globalBreweryList, null)) return;
     var brewVal = document.getElementById('brewery').value;
     if (!brewVal) { alert("Please select a Brewery."); return; }
@@ -150,7 +178,7 @@
     }
 
     var lineObj = {
-        lineId: lineId,
+        lineId: formattedId, // Use the smart formatted ID
         brewery: brewVal,
         brand: document.getElementById('brand').value,
         splitLine: document.getElementById('splitLine').checked ? 'on' : 'off',
@@ -164,7 +192,7 @@
     
     var nextId = "";
     if (isFirstTimeLog) {
-        var match = lineId.match(/^Line\s+(\d+)$/i);
+        var match = formattedId.match(/^Line\s+(\d+)$/i);
         if (match) { var num = parseInt(match[1]); nextId = "Line " + (num + 1); }
     }
     clearLineInputs(nextId);
@@ -406,5 +434,37 @@
     }
     el.classList.remove('error-border');
     return true;
+  }
+
+  /**
+   * Helper to format Line IDs
+   * - Turns "5" into "Line 5"
+   * - Turns "line 5" into "Line 5"
+   * - Turns "upstairs5" into "Upstairs Line 5"
+   * - Trims extra spaces
+   */
+  function formatSmartLineId(input) {
+    if (!input) return "";
+    var text = input.trim().replace(/\s+/g, ' '); // Clean extra spaces
+    
+    // 1. Check for simple number "[#]" -> "Line [#]"
+    if (/^\d+$/.test(text)) {
+      return "Line " + text;
+    }
+
+    // 2. Check for "line [#]" or "line[#]" -> "Line [#]"
+    var lineMatch = text.match(/^line\s*(\d+)$/i);
+    if (lineMatch) {
+      return "Line " + lineMatch[1];
+    }
+
+    // 3. Check for "upstairs [#]" or "upstairs[#]" -> "Upstairs Line [#]"
+    var upMatch = text.match(/^upstairs\s*(\d+)$/i);
+    if (upMatch) {
+      return "Upstairs Line " + upMatch[1];
+    }
+
+    // Default: Return the cleaned text (Capitalize first letter for consistency)
+    return text.charAt(0).toUpperCase() + text.slice(1);
   }
 </script>
